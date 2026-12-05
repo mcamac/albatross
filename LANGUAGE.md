@@ -33,3 +33,9 @@ A fan-out emits one separate value from each branch. The next stage receives tho
 - `l | (sum, len) | len` is an arity error. The one-input stage receives two values.
 
 How to collect several values into a single collection, how to combine piped and literal arguments, and how to express type signatures are open.
+
+### Argument placement
+
+With no `_` placeholders, the piped values fill the leading argument slots in order. Explicit arguments follow them. So `ranked | take(3)` calls `take(ranked, 3)`.
+
+When a stage contains placeholders, they are the only slots filled from the pipe, in left-to-right order. The number of placeholders must match the number of piped values. Both `ranked | take(_, 3)` and `3 | take(ranked, _)` call `take(ranked, 3)`.
