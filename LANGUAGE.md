@@ -18,3 +18,9 @@ The first question is how values move through a program. [Dusty Shed, 2026 Day 1
 | `input → ints → common → take(3) → product` | Each step receives the previous step's result. `take` gets the count as an explicit argument. |
 
 The execution model and syntax are open.
+
+### Functional fan-out
+
+To find both the sum and length of a list, the preferred sketch is `l | (sum, len)`. Each branch receives the same `l`. The results come back in branch order, so `[2, 4, 9]` gives `(15, 3)` in this sketch.
+
+The pipes, parentheses, and comma are pseudocode. How the next stage receives those results is open.
