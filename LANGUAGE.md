@@ -24,3 +24,12 @@ The execution model and syntax are open.
 To find both the sum and length of a list, the preferred sketch is `l | (sum, len)`. Each branch receives the same `l`. The results come back in branch order, so `[2, 4, 9]` gives `(15, 3)` in this sketch.
 
 The pipes, parentheses, and comma are pseudocode. How the next stage receives those results is open.
+
+### Pipeline arity
+
+A fan-out emits one separate value from each branch. The next stage receives those values as positional inputs in branch order. It must accept that number of inputs.
+
+- `l | (sum, len) | div` sends `15` and `3` to a two-input division stage.
+- `l | (sum, len) | len` is an arity error. The one-input stage receives two values.
+
+How to collect several values into a single collection, how to combine piped and literal arguments, and how to express type signatures are open.
