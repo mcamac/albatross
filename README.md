@@ -2,6 +2,53 @@
 
 Albatross is a pipeline language for code golf and Advent of Code. It has structural lists, maps, sets, and grids, lazy sequences, and arbitrary-precision integers. The browser playground has a formatter, standard-library autocomplete, and live value inspection. The same interpreter runs in Bun and in the browser.
 
+## Language highlights
+
+### Update nested data and pipe through it
+
+Each shop has pairs of stock and reserved quantities. Reserve one more unit at the north shop, then compute the available stock at each shop. The `with` block returns an updated map, and `_` inside the update reads the current value at that path. A leading `|` defines a reusable pipeline.
+
+```albatross
+shops = {
+  'north': {'items': [[3, 1], [8, 2]]},
+  'south': {'items': [[5, 2], [2, 1]]}
+}
+
+updated = shops with {
+  ['north']['items'][0][1] = _ + 1
+}
+
+available = | $([stock, reserved] -> stock - reserved) | sum
+
+updated | toPairs
+  | $((name, shop) -> (name, shop['items'] | available))
+  | fromPairs
+-- {"north": 7, "south": 4}
+```
+
+### Fan out, broadcast, and stop on demand
+
+Fan-out runs multiple stages on the same input and passes their results as separate arguments.
+
+```albatross
+[9, 12, 15] | (sum, len) | /
+-- 12.0
+```
+
+Dot operators broadcast through nested lists and grids, so a single comparison can build a mask.
+
+```albatross
+[[1, 3], [4, 2]] .>= 3
+-- [[false, true], [true, false]]
+```
+
+Lazy sequences produce values as needed. `takeThrough` includes the first match and ends the traversal.
+
+```albatross
+1 | iterate(_ * 2) | takeThrough(_ >= 20) | collect
+-- [1, 2, 4, 8, 16, 32]
+```
+
 ![Albatross playground running the stock ledger example. The editor shows inline values, with the input and result alongside.](assets/playground-screenshot.jpg)
 
 ## Sample programs
