@@ -100,3 +100,7 @@ Type a built-in’s name or press Ctrl+Space to open standard-library autocomple
 Use **Format** in the Program header or press Shift+Alt+F in the editor to format your draft. The formatter uses two-space indentation, breaks up long pipelines, and preserves comments and literals. Formatting is a single undoable edit.
 
 **Bindings** shows `ids` and `total`. **Stages** shows the values that flow through the pipeline. Select a value's name to jump to its source line.
+
+## License
+
+Albatross is available under the [MIT License](LICENSE). The bundled fonts use the SIL Open Font License. [Geist](assets/geist-OFL.txt) and [Geist Mono](assets/geist-mono-OFL.txt).
