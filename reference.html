@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Albatross syntax, types, and the standard library.">
+  <title>Language reference · Albatross</title>
+  <link rel="stylesheet" href="./assets/vercel-brand.css">
+  <link rel="stylesheet" href="./src/site.css">
+  <link rel="stylesheet" href="./src/reference.css">
+</head>
+<body class="vbg-report">
+  <a class="vbg-skip-link" href="#main">Skip to content</a>
+  <header class="vbg-custom-header">
+    <div class="vbg-custom-width vbg-custom-header-layout">
+      <a class="vbg-custom-brand" href="./index.html">Albatross</a>
+      <nav class="vbg-custom-nav" aria-label="Main navigation">
+        <a href="./index.html#playground">Playground</a>
+        <a href="./advent.html">Advent</a>
+        <a href="./progress.html">Progress</a>
+        <a href="./reference.html" aria-current="page">Reference</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="vbg-custom-width vbg-custom-docs" id="main">
+    <div class="vbg-custom-docs-title">
+      <h1 class="vbg-title">Language reference</h1>
+      <p class="vbg-lede">Types, pipeline rules, and standard library signatures.</p>
+    </div>
+
+    <div class="vbg-custom-docs-layout">
+      <aside class="vbg-custom-docs-sidebar">
+        <nav aria-label="Reference contents">
+          <div>
+            <a href="#syntax">Language</a>
+            <ul>
+              <li><a href="#values">Values and types</a></li>
+              <li><a href="#pipelines">Pipelines and functions</a></li>
+              <li><a href="#collections">Collection operators</a></li>
+              <li><a href="#control">Control flow</a></li>
+              <li><a href="#indexing">Indexing and intervals</a></li>
+            </ul>
+          </div>
+          <div><a href="#built-ins">Standard library</a></div>
+        </nav>
+      </aside>
+
+      <div class="vbg-custom-docs-body">
+        <article class="vbg-custom-docs-chapter" aria-labelledby="syntax">
+          <div class="vbg-custom-docs-heading">
+            <h2 class="vbg-heading-24" id="syntax">Language</h2>
+            <p>The Advent workspace, playground, and Bun CLI use the same evaluator. Start a program with a value or read the puzzle text explicitly with <code>input</code>.</p>
+          </div>
+          <section aria-labelledby="values">
+            <h3 class="vbg-heading-20" id="values">Values and types</h3>
+            <dl class="vbg-custom-docs-definitions vbg-custom-docs-types">
+              <div><dt><code>Int</code>, <code>Float</code></dt><dd>Integers have arbitrary precision. Floats have 64-bit floating-point precision and can be written <code>2.5</code>, <code>.5</code>, or <code>1e-3</code>. <code>Number</code> in a signature means <code>Int | Float</code>. Equal numeric values such as <code>1</code> and <code>1.0</code> share a map key.</dd></div>
+              <div><dt><code>Bool</code>, <code>None</code></dt><dd><code>true</code> and <code>false</code> are booleans. <code>None</code> represents a missing value. Zero, empty text, <code>false</code>, and <code>None</code> are falsy.</dd></div>
+              <div><dt><code>Text</code>, <code>Char</code>, <code>Pattern</code></dt><dd>Text uses single or double quotes. A character is one Unicode code point. Regex literals use slashes, as in <code>/\d+/</code>.</dd></div>
+              <div><dt><code>List&lt;T&gt;</code>, <code>(A, B)</code></dt><dd>A list is written <code>[1, 2]</code> and a tuple <code>(1, 2)</code>. Both preserve order. Structural equality distinguishes lists from tuples, and nested lists can have uneven rows.</dd></div>
+              <div><dt><code>Map&lt;K, V&gt;</code>, <code>Set&lt;T&gt;</code></dt><dd>Map literals use braces, as in <code>{'red': 12}</code>. Build a set with <code>toSet</code>. Both look up structural keys by value.</dd></div>
+              <div><dt><code>Seq&lt;T&gt;</code>, <code>Grid&lt;T&gt;</code></dt><dd>Sequences produce values on demand and restart with every traversal. Grids have rectangular rows and two-dimensional coordinates. Iterating a grid yields its rows. Use <code>g | cells</code> for <code>([row, col], value)</code> pairs.</dd></div>
+              <div><dt><code>collect</code>, <code>deepCollect</code></dt><dd><code>collect</code> materializes one iterable layer. <code>deepCollect</code> materializes sequences at any depth inside lists, tuples, grid cells, and map values, preserving the surrounding containers. Every sequence it reaches must be finite.</dd></div>
+              <div><dt><code>Interval</code>, <code>MinQueue&lt;T&gt;</code></dt><dd>Intervals represent half-open integer ranges. A min-priority queue stores items with integer priorities and returns an updated queue after each change.</dd></div>
+            </dl>
+            <p>A signature’s <code>T</code> is a variable type, <code>A | B</code> allows either type, and <code>Test&lt;T&gt;</code> accepts a predicate or a value to match by equality. An <code>Iterable&lt;T&gt;</code> includes lists, tuples, sets, sequences, text, intervals, and grid rows.</p>
+          </section>
+
+          <section aria-labelledby="pipelines">
+            <h3 class="vbg-heading-20" id="pipelines">Pipelines and functions</h3>
+            <p>Each stage takes the previous outputs as its leading arguments. Parenthesized fan-out sends each branch’s result as a separate argument. Square-bracket fan-out packs the results into one list.</p>
+            <pre class="vbg-custom-docs-code"><code>[2, 4, 9] | (sum, len) | div
+[2, 4, 9] | (sum, len) | str(_2)
+[2, 4, 9] | [first, last]</code></pre>
+            <p><code>_</code> and <code>_1</code> refer to the first input. The highest placeholder index sets the required arity, and each pipe starts a new scope. Use a named parameter to carry an earlier value across stages. Wrong argument counts raise an error.</p>
+            <p><code>(x, y -&gt; x + y)</code> accepts two inputs. <code>((x, y) -&gt; x + y)</code> unpacks a single tuple. List patterns use brackets and can end with <code>...rest</code>. A leading <code>|</code> builds a callable pipeline. Direct calls in tail position reuse the interpreter’s call stack.</p>
+            <pre class="vbg-custom-docs-code"><code>rotateCW = | transpose | flip(1)
+g = input | grid
+g | iterateN(2, rotateCW)</code></pre>
+          </section>
+
+          <section aria-labelledby="collections">
+            <h3 class="vbg-heading-20" id="collections">Collection operators</h3>
+            <dl class="vbg-custom-docs-definitions">
+              <div><dt><code>$f</code>, <code>@f</code>, <code>$@f</code></dt><dd>Map a stage, keep items that pass a test, or map and keep only results other than <code>None</code>. <code>@</code> also accepts a Boolean mask the same length as the input list.</dd></div>
+              <div><dt><code>&amp;f</code>, <code>&amp;(seed, f)</code></dt><dd>Fold from the first item or an explicit seed. The step receives the state followed by the next item. An unseeded empty fold returns <code>None</code>.</dd></div>
+              <div><dt><code>.f</code>, <code>a .op b</code></dt><dd>Apply an operation to the leaves of nested lists and grids. Collection operands must have matching shapes. A scalar is reused at every leaf, and a grid operand preserves the grid at that level.</dd></div>
+              <div><dt><code>.[f, g]</code></dt><dd>Apply one function to each corresponding item of a list. An item can be a whole row or another collection.</dd></div>
+              <div><dt><code>#items</code></dt><dd>Enumerate items as <code>(index, item)</code> pairs. Enumerating a map produces <code>(key, value)</code> pairs.</dd></div>
+              <div><dt><code>~f</code>, <code>...items</code></dt><dd>Spread a tuple or list into one call with <code>~f</code>. Use <code>...items</code> to expand values inside a list, tuple, or argument list.</dd></div>
+            </dl>
+            <pre class="vbg-custom-docs-code"><code>input | lines | $(split | $int)
+[[10, 3], [20, 2]] | $[first, &amp;+]
+[1, 2, 3] | @(_ &gt; 1)
+[[1, 2], ['a'], [0, 1]] | ~cartesian | collect</code></pre>
+          </section>
+
+          <section aria-labelledby="control">
+            <h3 class="vbg-heading-20" id="control">Control flow</h3>
+            <p><code>--</code> starts a comment that runs to the end of the line. Write <code>a - -b</code> to subtract a negative value.</p>
+            <p>Bind a value or destructure it with <code>pattern = expression</code>. Reassigning a top-level binding updates what callbacks see on future calls, including during a later traversal of a sequence. Legacy programs can still use <code>&lt;-</code>. Use <code>==</code> to compare values.</p>
+            <dl class="vbg-custom-docs-definitions">
+              <div><dt><code>let pattern = value in body</code></dt><dd>Bind locally for the body. <code>let?</code> returns <code>None</code> immediately if the value is missing. Parenthesize a membership test in the bound value.</dd></div>
+              <div><dt><code>(a, b) -&gt; expression</code></dt><dd>Accept one tuple argument and destructure it into <code>a</code> and <code>b</code>. Use <code>(a, b -&gt; expression)</code> for a function with two arguments.</dd></div>
+              <div><dt><code>condition ? yes : no</code></dt><dd>Evaluate just the selected branch. Without <code>: no</code>, a false condition yields <code>None</code>. The pipe binds tighter than the ternary.</dd></div>
+              <div><dt><code>value ?| stage</code>, <code>value ?? fallback</code></dt><dd>Skip a stage or use a fallback only on <code>None</code>. Zero and empty text pass through.</dd></div>
+              <div><dt><code>switch value { case -&gt; result … }</code></dt><dd>Test each case by structural equality. Only the selected expression runs. Use <code>else -&gt; fallback</code> for a default.</dd></div>
+            </dl>
+            <p>Comparisons can chain, as in <code>lo &lt; _ &lt; hi</code>. Use <code>and</code>, <code>or</code>, and <code>!</code> for Boolean logic.</p>
+            <p><code>/</code> returns a float. <code>//</code> floors the quotient to an integer, and <code>div</code> divides integers with truncation toward zero. The other arithmetic operators <code>+</code>, <code>-</code>, <code>*</code>, <code>%</code>, and <code>^</code> use integer arithmetic for two integers and floating-point arithmetic when either operand is a float. Use <code>floor</code> to round down, <code>int</code> to truncate, and <code>float</code> to convert to floating point. <code>sqrt</code> floors the result for integer inputs and returns a float for float inputs.</p>
+          </section>
+
+          <section aria-labelledby="indexing">
+            <h3 class="vbg-heading-20" id="indexing">Indexing and intervals</h3>
+            <p>List and text indices start at zero. Negative indices count from the end. Slices such as <code>word[2:5]</code> include the start, exclude the end, and clip to the bounds. Grids support <code>g[row, col]</code> and <code>cell(g, [row, col])</code>. The latter uses literal coordinates and yields <code>None</code> off-grid.</p>
+            <p><code>items?[i]</code> and <code>map?[key]</code> yield <code>None</code> for a missing index or key. For a one-arm ternary that returns a list, put a space before the bracket, as in <code>ready ? [1]</code>.</p>
+            <p><code>value with { [key] = replacement, … }</code> returns an updated value. Updates run left to right. Use chained brackets for a nested path and <code>[row, col]</code> for a grid cell. Inside each replacement, <code>_</code> is the current value at the target, or <code>None</code> for a missing map key. Intermediate keys must exist. Key expressions use the surrounding scope.</p>
+            <pre class="vbg-custom-docs-code"><code>ad with {
+  [a] = (_ ?? []) + [b],
+  [b] = (_ ?? []) + [a]
+}</code></pre>
+            <p><code>10..&lt;14</code> is an interval. <code>[10..14]</code> is a list of its points. Use <code>11 in r</code> to check membership, <code>r + 3</code> to shift both bounds, and <code>r | cut(12)</code> to divide it into two intervals.</p>
+          </section>
+          <section aria-labelledby="matrices">
+            <h3 class="vbg-heading-20" id="matrices">Matrices</h3>
+            <p><code>a .+ b</code> adds corresponding cells of two numeric matrices with equal dimensions, or adds a scalar to every cell. If either operand is a <code>Grid</code>, the result is a <code>Grid</code>.</p>
+            <p>A matrix is a nonempty rectangular list of numeric rows or a numeric <code>Grid</code>. Use <code>a | matmul(b)</code> for matrix multiplication. A flat list on the right is treated as a column vector and returns a flat list. <code>a | inverse</code> returns a square matrix’s inverse as a list of float rows, and raises an error if the matrix is singular at floating-point precision.</p>
+          </section>
+        </article>
+
+        <article class="vbg-custom-docs-chapter" aria-labelledby="built-ins">
+          <div class="vbg-custom-docs-heading">
+            <h2 class="vbg-heading-24" id="built-ins">Standard library</h2>
+            <p>In <code>items | helper(arg)</code>, <code>items</code> is the first argument and <code>arg</code> is the second. The CLI reads its input from the file after the program path.</p>
+          </div>
+          <div class="vbg-table-wrap">
+            <table class="vbg-custom-docs-table">
+              <caption class="vbg-visually-hidden">Built-in signatures and behavior</caption>
+              <thead><tr><th scope="col">Signature</th><th scope="col">Behavior</th></tr></thead>
+              <tbody>
+                <!-- BUILTIN_STAGES -->
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="vbg-custom-width vbg-custom-footer">
+    <span>Albatross</span>
+    <a href="./index.html#playground">Open playground</a>
+  </footer>
+</body>
+</html>

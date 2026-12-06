@@ -1,0 +1,98 @@
+@font-face {
+  font-family: Geist;
+  src: url("../assets/geist.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../assets/geist-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Geist, system-ui, sans-serif;
+  background: var(--vbg-surface-primary);
+  color: var(--vbg-text-primary);
+}
+
+.vbg-custom-width {
+  width: min(1200px, 100% - 64px);
+  margin-inline: auto;
+}
+
+.vbg-custom-header {
+  border-bottom: 1px solid var(--vbg-border-subtle);
+}
+
+.vbg-custom-header-layout {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vbg-space-4);
+}
+
+.vbg-custom-brand {
+  font-size: var(--vbg-type-subsection);
+  letter-spacing: -0.045em;
+  font-weight: var(--vbg-weight-semibold);
+  color: inherit;
+  text-decoration: none;
+}
+
+.vbg-custom-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--vbg-space-6);
+}
+
+.vbg-custom-nav a {
+  color: var(--vbg-text-secondary);
+  font-size: var(--vbg-type-compact);
+  text-decoration: none;
+}
+
+.vbg-custom-nav a:hover,
+.vbg-custom-nav a:focus-visible {
+  color: var(--vbg-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.vbg-custom-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--vbg-space-4);
+  padding-block: var(--vbg-space-4) var(--vbg-space-8);
+  border-top: 1px solid var(--vbg-border-subtle);
+  color: var(--vbg-text-secondary);
+  font-size: var(--vbg-type-compact);
+}
+
+.vbg-custom-nav [aria-current="page"] { color: var(--vbg-text-primary); }
+
+.vbg-custom-footer a { color: inherit; text-underline-offset: 4px; }
+
+@media (max-width: 760px) {
+  .vbg-custom-width { width: calc(100% - 40px); }
+}
+
+@media (max-width: 480px) {
+  .vbg-custom-width { width: calc(100% - 32px); }
+  .vbg-custom-header-layout { min-height: 56px; }
+  .vbg-custom-nav { flex-wrap: wrap; justify-content: flex-end; gap: 4px var(--vbg-space-3); }
+  .vbg-custom-footer { align-items: start; flex-direction: column; gap: var(--vbg-space-1); }
+}
+
+@media (max-width: 360px) {
+  .vbg-custom-header-layout { flex-wrap: wrap; gap: var(--vbg-space-2); padding-block: 8px; }
+  .vbg-custom-nav { width: 100%; justify-content: flex-start; gap: var(--vbg-space-2); }
+}

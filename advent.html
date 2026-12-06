@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Read Advent of Code puzzles, run Albatross on sample and real inputs, and submit answers.">
+  <title>Advent workspace · Albatross</title>
+  <link rel="stylesheet" href="./assets/vercel-brand.css">
+  <link rel="stylesheet" href="./src/site.css">
+  <link rel="stylesheet" href="./src/playground.css">
+  <link rel="stylesheet" href="./src/advent.css">
+  <script type="module" src="./src/advent.ts"></script>
+</head>
+<body class="vbg-report advent-page">
+  <a class="vbg-skip-link" href="#statement">Skip to puzzle</a>
+  <header class="vbg-custom-header">
+    <div class="vbg-custom-width vbg-custom-header-layout">
+      <a class="vbg-custom-brand" href="./index.html">Albatross</a>
+      <nav class="vbg-custom-nav" aria-label="Main navigation">
+        <a href="./index.html#playground">Playground</a>
+        <a href="./advent.html" aria-current="page">Advent</a>
+        <a id="advent-progress" href="./progress.html">Progress</a>
+        <a href="./reference.html">Reference</a>
+      </nav>
+      <div class="advent-date" role="group" aria-label="Puzzle selection">
+        <label>Year <select id="year"></select></label>
+        <div class="advent-day">
+          <label for="day">Day</label>
+          <button id="prev-day" type="button" aria-label="Previous day" title="Previous day" disabled>‹</button>
+          <select id="day"></select>
+          <button id="next-day" type="button" aria-label="Next day" title="Next day" disabled>›</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="advent-main">
+    <div class="advent-workspace">
+      <section class="advent-card advent-reader" id="puzzle" aria-labelledby="puzzle-label">
+        <div class="advent-card-bar advent-reader-bar">
+          <h1 id="puzzle-label">Puzzle</h1>
+          <div class="advent-actions">
+            <button type="button" class="vbg-custom-quiet" id="refresh" disabled>Refresh puzzle</button>
+            <a id="official" href="https://adventofcode.com/" target="_blank" rel="noopener noreferrer">Open on AoC ↗</a>
+          </div>
+        </div>
+        <div class="advent-part-bar">
+          <div class="advent-segments" role="group" aria-label="Puzzle part">
+            <button type="button" id="part-1" aria-pressed="true">Part 1</button>
+            <button type="button" id="part-2" aria-pressed="false">Part 2</button>
+          </div>
+          <p id="puzzle-status" class="advent-status" role="status">Connecting…</p>
+        </div>
+        <div class="advent-statement" id="statement" role="region" aria-label="Puzzle statement" tabindex="0">
+          <p>Checking the local Bun server…</p>
+        </div>
+      </section>
+
+      <div class="advent-bench" role="region" aria-label="Editor and runs" tabindex="0">
+        <section class="advent-card" aria-labelledby="program-label">
+          <div class="advent-card-bar">
+            <h2 id="program-label">Program</h2>
+            <div class="advent-actions">
+              <span id="bytes" class="advent-mono advent-muted">0 bytes</span>
+              <label class="advent-live"><input id="live" type="checkbox"> Live debug</label>
+              <button class="alb-format" id="format" type="button" title="Format program (Shift+Alt+F)" aria-keyshortcuts="Shift+Alt+F">Format</button>
+            </div>
+          </div>
+          <p class="alb-format-feedback" id="format-feedback" role="status"></p>
+          <div id="source" class="alb-editor-host advent-editor"></div>
+          <div class="advent-card-bar advent-run-bar">
+            <div class="advent-segments" role="group" aria-label="Run input">
+              <button type="button" id="sample-mode" aria-pressed="true">Sample</button>
+              <button type="button" id="real-mode" aria-pressed="false">Real input</button>
+            </div>
+            <div class="advent-actions">
+              <kbd id="run-key" class="advent-mono advent-muted" aria-hidden="true">Ctrl+Enter</kbd>
+              <button class="vbg-custom-primary" id="run" type="button">Run sample</button>
+            </div>
+          </div>
+          <div id="sample-panel" class="advent-input-panel">
+            <label for="sample">Sample input</label>
+            <textarea id="sample" rows="4" spellcheck="false" autocorrect="off" autocapitalize="off" wrap="off" placeholder="Paste sample input"></textarea>
+            <label class="advent-expected" for="expected">Expected output <input id="expected" type="text" autocomplete="off" spellcheck="false" placeholder="Optional"></label>
+          </div>
+          <div id="real-panel" class="advent-input-panel" hidden>
+            <div class="advent-input-label">
+              <label for="real">Real input</label>
+              <button class="vbg-custom-quiet" id="fetch-input" type="button" disabled>Fetch from AoC</button>
+            </div>
+            <textarea id="real" rows="4" spellcheck="false" autocorrect="off" autocapitalize="off" wrap="off" placeholder="Paste real input"></textarea>
+            <p class="advent-status" id="input-status" role="status"></p>
+          </div>
+        </section>
+
+        <section class="advent-card" aria-labelledby="output-label">
+          <div class="advent-card-bar">
+            <h2 id="output-label">Output</h2>
+            <p id="run-status" class="advent-status" role="status">Ready</p>
+          </div>
+          <pre id="output" class="advent-output" tabindex="0">Run your program to see the output.</pre>
+        </section>
+
+        <section id="debug-panel" class="advent-card" aria-labelledby="debug-label" hidden>
+          <div class="advent-card-bar">
+            <h2 id="debug-label">Debug</h2>
+            <div class="advent-segments" role="group" aria-label="Debug view">
+              <button type="button" id="debug-bindings" aria-pressed="true">Bindings</button>
+              <button type="button" id="debug-stages" aria-pressed="false">Stages</button>
+            </div>
+          </div>
+          <div id="debug-values" class="advent-debug" aria-live="polite"></div>
+        </section>
+
+        <section class="advent-card" aria-labelledby="submit-label">
+          <div class="advent-card-bar">
+            <h2 id="submit-label">Submit answer</h2>
+            <span id="answer-part" class="advent-muted">Part 1</span>
+          </div>
+          <form id="answer-form" class="advent-answer">
+            <label class="advent-sr" for="answer">Answer to submit</label>
+            <input id="answer" type="text" autocomplete="off" spellcheck="false" maxlength="256" placeholder="Enter an answer">
+            <button class="vbg-custom-primary" id="submit" type="submit" disabled>Submit to AoC</button>
+            <p id="answer-status" class="advent-status" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </div>
+
+  </main>
+</body>
+</html>

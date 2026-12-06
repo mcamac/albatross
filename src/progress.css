@@ -1,0 +1,135 @@
+.progress-main {
+  --progress-one: #915018;
+  --progress-one-bg: #fff0d9;
+  --progress-one-line: #ebcb9e;
+  --progress-two: #19654e;
+  --progress-two-bg: #dff5ea;
+  --progress-two-line: #b0d9c7;
+  width: min(1200px, 100% - 32px);
+  padding-block: clamp(24px, 4vw, 48px) 28px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .progress-main {
+    --progress-one: #f7bf75;
+    --progress-one-bg: #312418;
+    --progress-one-line: #5f4527;
+    --progress-two: #a1e0c7;
+    --progress-two-bg: #132e26;
+    --progress-two-line: #315846;
+  }
+}
+
+.progress-heading, .progress-summary, .progress-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.progress-heading { margin-block-end: 12px; }
+.progress-heading h1 {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.04;
+  letter-spacing: -.06em;
+}
+.progress-heading h1 span { color: var(--progress-two); }
+.progress-actions { display: flex; align-items: center; gap: 8px; }
+.progress-footer { font-size: 13px; color: var(--vbg-text-secondary); }
+.progress-actions button {
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--vbg-border-default);
+  border-radius: 7px;
+  background: var(--vbg-surface-primary);
+  color: var(--vbg-text-primary);
+  font: inherit;
+  font-size: 13px;
+}
+.progress-actions button:enabled { cursor: pointer; }
+.progress-actions button:enabled:hover { background: var(--vbg-surface-secondary); }
+.progress-actions button:disabled { opacity: .55; }
+
+.progress-calendars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+
+.progress-calendar {
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--vbg-border-default);
+  border-radius: 11px;
+  background: var(--vbg-surface-primary);
+}
+.progress-calendar[data-selected="true"] { border-color: var(--progress-two-line); }
+.progress-summary { margin-block-end: 8px; }
+.progress-summary h2 { margin: 0; font-size: 20px; letter-spacing: -.04em; line-height: 1.1; }
+.progress-summary p { margin: 0; color: var(--vbg-text-secondary); font-size: 12px; }
+.progress-days {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-auto-rows: 28px;
+  min-block-size: 92px;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.progress-days[data-short="true"] { min-block-size: 60px; }
+.progress-day {
+  display: flex;
+  min-height: 28px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border: 1px solid var(--tile-line, var(--vbg-border-subtle));
+  border-radius: 4px;
+  background: var(--tile-bg, var(--vbg-surface-secondary));
+  color: var(--tile-color, var(--vbg-text-secondary));
+  font: 600 11px/1 "Geist Mono", ui-monospace, monospace;
+  text-decoration: none;
+}
+
+.progress-day[data-stars="locked"] { border-style: dashed; background: transparent; }
+.progress-day[data-stars="1"] {
+  --tile-line: var(--progress-one-line);
+  --tile-bg: var(--progress-one-bg);
+  --tile-color: var(--progress-one);
+}
+.progress-day[data-stars="2"] {
+  --tile-line: var(--progress-two-line);
+  --tile-bg: var(--progress-two-bg);
+  --tile-color: var(--progress-two);
+}
+a.progress-day:hover {
+  color: var(--tile-color, var(--vbg-text-primary));
+  border-color: currentColor;
+}
+.progress-day:focus-visible { outline: 2px solid var(--vbg-focus); outline-offset: 2px; }
+.progress-day-stars { font: 9px/1 Geist, system-ui, sans-serif; }
+
+.progress-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  color: var(--vbg-text-secondary);
+}
+.progress-legend li { display: flex; gap: 5px; align-items: baseline; font-size: 12px; }
+.progress-legend [data-stars="1"] span { color: var(--progress-one); }
+.progress-legend [data-stars="2"] span { color: var(--progress-two); }
+
+.progress-footer { margin: 10px 2px 0; align-items: baseline; }
+.progress-footer p { margin: 0; font-size: inherit; }
+.progress-footer a { color: inherit; white-space: nowrap; text-underline-offset: 3px; }
+
+@media (max-width: 480px) {
+  .progress-heading { gap: 8px; }
+  .progress-footer { gap: 8px; flex-wrap: wrap; }
+}

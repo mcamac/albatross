@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Your Advent of Code stars, one calendar per year.">
+  <title>Advent progress · Albatross</title>
+  <link rel="stylesheet" href="./assets/vercel-brand.css">
+  <link rel="stylesheet" href="./src/site.css">
+  <link rel="stylesheet" href="./src/progress.css">
+  <script type="module" src="./src/progress.ts"></script>
+</head>
+<body class="vbg-report">
+  <a class="vbg-skip-link" href="#main">Skip to calendar</a>
+  <header class="vbg-custom-header">
+    <div class="vbg-custom-width vbg-custom-header-layout">
+      <a class="vbg-custom-brand" href="./index.html">Albatross</a>
+      <nav class="vbg-custom-nav" aria-label="Main navigation">
+        <a href="./index.html#playground">Playground</a>
+        <a id="workspace" href="./advent.html">Advent</a>
+        <a href="./progress.html" aria-current="page">Progress</a>
+        <a href="./reference.html">Reference</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="vbg-custom-width progress-main" id="main">
+    <div class="progress-heading">
+      <h1>Advent progress<span>.</span></h1>
+      <div class="progress-actions">
+        <button id="refresh" type="button">Refresh all</button>
+      </div>
+    </div>
+    <ul class="progress-legend" aria-label="Calendar legend">
+      <li><span aria-hidden="true">☆☆</span> No stars</li>
+      <li data-stars="1"><span aria-hidden="true">★☆</span> One star</li>
+      <li data-stars="2"><span aria-hidden="true">★★</span> Two stars</li>
+      <li data-stars="locked"><span aria-hidden="true">··</span> Locked</li>
+    </ul>
+    <div id="calendars" class="progress-calendars"></div>
+    <footer class="progress-footer">
+      <p id="status" role="status"></p>
+      <a href="https://adventofcode.com/" target="_blank" rel="noopener noreferrer">Advent of Code ↗</a>
+    </footer>
+  </main>
+</body>
+</html>
