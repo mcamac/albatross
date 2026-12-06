@@ -2,10 +2,55 @@
 
 Albatross is a pipeline language for code golf and Advent of Code. It has structural lists, maps, sets, and grids, lazy sequences, and arbitrary-precision integers. The browser playground has a formatter, standard-library autocomplete, and live value inspection. The same interpreter runs in Bun and in the browser.
 
-```albatross
-ids = input | ints
-ids | common | take(3) | product
+![Albatross playground running the stock ledger example. The editor shows inline values, with the input and result alongside.](assets/playground-screenshot.jpg)
+
+## Sample programs
+
+These examples use fictional data and run in the playground.
+
+### Reconcile a stock ledger
+
+Parse stock movements, accumulate quantities by item, and sort the remaining stock. Paste the movements into the Input pane.
+
+```text
+cable 12
+adapter 7
+cable -4
+adapter -7
+battery 3
 ```
+
+```albatross
+moves = input | lines | $(split | ([item, delta] -> (item, int(delta))))
+stock = moves | reduce({}, (counts, (item, delta) ->
+  counts with {
+    [item] = (_ ?? 0) + delta
+  }
+))
+stock | toPairs | @((item, quantity) -> quantity > 0) | sort
+```
+
+The result is `[("battery", 3), ("cable", 8)]`.
+
+### Plan a delivery route
+
+Find the fastest route through a directed graph of travel times. The optional pipe reports the itinerary when a route exists.
+
+```albatross
+routes = {
+  'Depot': [('Cafe', 5), ('Market', 8)],
+  'Cafe': [('Market', 2), ('Library', 9)],
+  'Market': [('Library', 3)]
+}
+
+plan = 'Depot' | shortestPath('Library', routes?[_] ?? [])
+plan ?| ((minutes, stops) -> {
+  'minutes': minutes,
+  'route': stops | join(' → ')
+})
+```
+
+The result is `{"minutes": 10, "route": "Depot → Cafe → Market → Library"}`.
 
 ## Quick start
 
